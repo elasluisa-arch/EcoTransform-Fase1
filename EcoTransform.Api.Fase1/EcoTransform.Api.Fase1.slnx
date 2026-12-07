@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EcoTransform.Api.Fase1.csproj" />
+  <Project Path="../EcoTransform.Api.Fase1.Tests/EcoTransform.Api.Fase1.Tests.csproj" />
+</Solution>

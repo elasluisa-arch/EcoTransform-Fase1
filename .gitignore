@@ -1,0 +1,25 @@
+# Archivos generados por .NET y Visual Studio
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Dependencias y compilados de Angular/Node
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Configuracion local y secretos
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/.env
+**/.env.*
+!**/.env.example
+
+# Respaldos y archivos de bases de datos locales
+*.bak
+*.trn
+*.mdf
+*.ldf

@@ -1,0 +1,339 @@
+@if (usuario(); as perfil) {
+<div class="app-shell">
+  <aside class="sidebar" [class.open]="menuAbierto()">
+    <div class="brand brand-light sidebar-brand">
+      <div class="brand-mark">E</div>
+      <span>EcoTransform</span>
+    </div>
+
+    <div class="sidebar-label">MENÚ PRINCIPAL</div>
+
+    <nav class="side-menu" aria-label="Menú principal">
+      @for (
+      opcion of menus[perfil.codigoPerfil] ?? ['Inicio', 'Mi perfil'];
+      track opcion
+      ) {
+      <button type="button"
+              class="menu-link"
+              [class.active]="seccion() === opcion"
+              (click)="seccion.set(opcion); menuAbierto.set(false)">
+        <span class="menu-icon">▸</span>
+        <span>{{ opcion }}</span>
+      </button>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button type="button"
+              class="logout-button"
+              (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button type="button"
+              class="mobile-menu-button"
+              aria-label="Abrir o cerrar menú"
+              [attr.aria-expanded]="menuAbierto()"
+              (click)="menuAbierto.set(!menuAbierto())">
+        ☰
+      </button>
+
+      <div class="breadcrumb">
+        EcoTransform <span>/</span> <b>{{ seccion() }}</b>
+      </div>
+
+      <span class="prototype-badge">
+        Plataforma EcoTransform
+      </span>
+
+      <div class="topbar-user">
+        <div class="user-avatar">
+          {{ perfil.nombreCompleto.charAt(0).toUpperCase() }}
+        </div>
+        <div class="top-user-text">
+          <strong>{{ perfil.nombreCompleto }}</strong>
+          <small>{{ perfil.codigoPerfil }}</small>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      @if (seccion() === 'Inicio') {
+      <div class="welcome-row">
+        <div>
+          <h1>¡Hola, {{ perfil.nombreCompleto }}!</h1>
+          <p>Bienvenido al panel de EcoTransform.</p>
+        </div>
+        <span class="role-pill">{{ perfil.codigoPerfil }}</span>
+      </div>
+
+      <h2 class="section-title">Tus módulos</h2>
+
+      <div class="module-grid">
+        @for (
+        opcion of menus[perfil.codigoPerfil] ?? [];
+        track opcion
+        ) {
+        @if (opcion !== 'Inicio') {
+        <button type="button"
+                class="module-card"
+                (click)="seccion.set(opcion)">
+          <span class="module-icon">▣</span>
+          <strong>{{ opcion }}</strong>
+          <small>Abrir sección</small>
+        </button>
+        }
+        }
+      </div>
+
+      <div class="notice notice-spaced">
+        Proveedores, materias primas, productos y reglas están conectados a la API.
+        Los módulos avanzados pueden ampliarse sobre la misma arquitectura REST y SQL Server.
+      </div>
+      } @else if (seccion() === 'Proveedores') {
+      <app-proveedores-page (sesionVencida)="sesionVencida()"
+                            [puedeGestionar]="
+            perfil.codigoPerfil === 'ADM' ||
+            perfil.codigoPerfil === 'REC'
+          " />
+      } @else if (seccion() === 'Materias primas') {
+      <app-catalogo-page modulo="materias"
+                         (sesionVencida)="sesionVencida()"
+                         [puedeGestionar]="perfil.codigoPerfil === 'ADM'" />
+      } @else if (
+      seccion() === 'Productos' &&
+      perfil.codigoPerfil !== 'CLI'
+      ) {
+      <app-catalogo-page modulo="productos"
+                         (sesionVencida)="sesionVencida()"
+                         [puedeGestionar]="perfil.codigoPerfil === 'ING'" />
+      } @else if (
+      seccion() === 'Productos' &&
+      perfil.codigoPerfil === 'CLI'
+      ) {
+      <div class="empty-state">
+        <strong>Productos en preparación</strong>
+        <p>La consulta de productos publicados está pendiente de definir.</p>
+      </div>
+      } @else if (seccion() === 'Reglas de clasificación') {
+      <app-catalogo-page modulo="reglas"
+                         (sesionVencida)="sesionVencida()"
+                         [puedeGestionar]="
+            perfil.codigoPerfil === 'ING' ||
+            perfil.codigoPerfil === 'GES'
+          " />
+      } @else if (seccion() === 'Usuarios' && perfil.codigoPerfil === 'ADM') {
+      <app-usuarios-page (sesionVencida)="sesionVencida()" />
+      } @else if (
+      seccion() === 'Clasificación' &&
+      (perfil.codigoPerfil === 'REC' || perfil.codigoPerfil === 'GES')
+      ) {
+      <app-clasificacion-page (sesionVencida)="sesionVencida()"
+                              [puedeClasificar]="perfil.codigoPerfil === 'REC'" />
+      } @else if (seccion() === 'Mi perfil') {
+      <div class="page-heading">
+        <h1>Mi perfil</h1>
+        <p>Datos consultados desde el backend.</p>
+      </div>
+
+      <div class="content-card profile-card">
+        <div class="table-wrap">
+          <table class="simple-table">
+            <tbody>
+              <tr>
+                <th>Nombre</th>
+                <td>{{ perfil.nombreCompleto }}</td>
+              </tr>
+              <tr>
+                <th>Correo</th>
+                <td>{{ perfil.correo }}</td>
+              </tr>
+              <tr>
+                <th>Rol</th>
+                <td>{{ perfil.codigoPerfil }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      } @else {
+      <div class="page-heading">
+        <h1>{{ seccion() }}</h1>
+        <p>Sección de la primera presentación.</p>
+      </div>
+
+      <div class="empty-state">
+        <div class="empty-icon">▣</div>
+        <strong>Módulo en desarrollo</strong>
+        <p>Esta sección todavía no está conectada al backend.</p>
+      </div>
+      }
+    </main>
+
+    <footer class="app-footer">
+      EcoTransform · Proyecto académico
+    </footer>
+  </div>
+</div>
+} @else {
+<main class="login-page">
+  <section class="login-visual">
+    <div class="brand brand-light">
+      <div class="brand-mark">E</div>
+      <span>EcoTransform</span>
+    </div>
+
+    <div class="visual-content">
+      <span class="eyebrow">ECONOMÍA CIRCULAR</span>
+      <h1>Transformamos residuos en nuevas oportunidades.</h1>
+      <p>
+        Una plataforma para organizar materiales y conocer
+        el potencial de los productos reciclados.
+      </p>
+      <div class="visual-tags">
+        <span>♻ Plástico</span>
+        <span>◉ Caucho</span>
+        <span>✿ Orgánicos</span>
+      </div>
+    </div>
+
+    <div class="visual-footer">Proyecto académico · EcoTransform</div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-box">
+      <div class="brand brand-dark mobile-brand">
+        <div class="brand-mark">E</div>
+        <span>EcoTransform</span>
+      </div>
+
+      <span class="eyebrow green">PLATAFORMA DE GESTIÓN</span>
+
+      @if (vista() === 'login') {
+      <h2>Bienvenido</h2>
+      <p class="muted">Ingresa con tu usuario de EcoTransform.</p>
+
+      <form (ngSubmit)="iniciarSesion()">
+        <label for="correo">Correo electrónico</label>
+        <input id="correo"
+               name="correo"
+               type="email"
+               placeholder="nombre@correo.com"
+               autocomplete="username"
+               [(ngModel)]="correo"
+               required>
+
+        <label for="clave">Contraseña</label>
+        <input id="clave"
+               name="clave"
+               type="password"
+               placeholder="Ingresa tu contraseña"
+               autocomplete="current-password"
+               [(ngModel)]="clave"
+               required>
+
+        <p class="field-help">
+          Tras 3 intentos fallidos la cuenta se bloquea 15 minutos.
+        </p>
+
+        @if (aviso()) {
+        <div class="form-success" role="status">{{ aviso() }}</div>
+        }
+        <div class="form-error" role="alert">{{ error() }}</div>
+
+        <button class="btn btn-primary btn-full"
+                type="submit"
+                [disabled]="cargando()">
+          {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button"
+                class="link-button"
+                (click)="mostrarVista('olvide')">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </form>
+      } @else if (vista() === 'olvide') {
+      <h2>Recuperar contraseña</h2>
+      <p class="muted">
+        Ingresa tu correo y te enviaremos un enlace para crear una contraseña nueva.
+      </p>
+
+      <form (ngSubmit)="solicitarRecuperacion()">
+        <label for="correo-recuperacion">Correo electrónico</label>
+        <input id="correo-recuperacion"
+               name="correoRecuperacion"
+               type="email"
+               placeholder="nombre@correo.com"
+               autocomplete="username"
+               [(ngModel)]="correo"
+               required>
+
+        @if (aviso()) {
+        <div class="form-success" role="status">{{ aviso() }}</div>
+        }
+        <div class="form-error" role="alert">{{ error() }}</div>
+
+        <button class="btn btn-primary btn-full"
+                type="submit"
+                [disabled]="cargando()">
+          {{ cargando() ? 'Enviando...' : 'Enviar enlace' }}
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button"
+                class="link-button"
+                (click)="mostrarVista('login')">
+          Volver a iniciar sesión
+        </button>
+      </form>
+      } @else {
+      <h2>Nueva contraseña</h2>
+      <p class="muted">Crea una contraseña segura para tu cuenta.</p>
+
+      <form (ngSubmit)="restablecerClave()">
+        <label for="clave-nueva">Contraseña nueva</label>
+        <input id="clave-nueva"
+               name="claveNueva"
+               type="password"
+               autocomplete="new-password"
+               [(ngModel)]="claveNueva"
+               required>
+
+        <label for="clave-confirmacion">Confirmar contraseña</label>
+        <input id="clave-confirmacion"
+               name="claveConfirmacion"
+               type="password"
+               autocomplete="new-password"
+               [(ngModel)]="claveConfirmacion"
+               required>
+
+        <p class="field-help">
+          Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.
+        </p>
+
+        <div class="form-error" role="alert">{{ error() }}</div>
+
+        <button class="btn btn-primary btn-full"
+                type="submit"
+                [disabled]="cargando()">
+          {{ cargando() ? 'Guardando...' : 'Cambiar contraseña' }}
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button"
+                class="link-button"
+                (click)="mostrarVista('login')">
+          Volver a iniciar sesión
+        </button>
+      </form>
+      }
+    </div>
+  </section>
+</main>
+}
